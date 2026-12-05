@@ -1,0 +1,29 @@
+name: Deploy Running Anatomy Lab
+on:
+  push:
+    branches: [main]
+    paths: [running-anatomy-site.zip, .github/workflows/deploy-pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Extract public site
+        run: |
+          unzip -q running-anatomy-site.zip -d _site
+          test -f _site/index.html
+          test -f _site/ATTRIBUTION.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
